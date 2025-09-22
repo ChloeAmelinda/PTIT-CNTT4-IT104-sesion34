@@ -1,33 +1,34 @@
-import type { Student } from '../utils/types';
+// src/pages/StudentManagement.tsx
 import StudentForm from '../components/StudentForm';
 import StudentList from '../components/StudentList';
 import Toolbar from '../components/Toolbar';
-import { useState } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
+import { useState, useEffect } from 'react';
+import type { RootState, AppDispatch } from '../store/store';
+import type { Student } from '../utils/types';
+import { setEditingStudent } from '../store/reducer/reducer';
 
 const StudentManagement = () => {
-  const [students, setStudents] = useState<Student[]>([
-    { id: 'SV001', name: 'Nguyễn Văn A', age: 20, gender: 'Nam' },
-    { id: 'SV002', name: 'Nguyễn Văn B', age: 21, gender: 'Nữ' },
-    { id: 'SV003', name: 'Nguyễn Văn C', age: 19, gender: 'Nam' },
-  ]);
+  const allStudents = useSelector((state: RootState) => state.students);
+  const dispatch = useDispatch<AppDispatch>();
+  const [filteredStudents, setFilteredStudents] = useState<Student[]>(allStudents);
 
-  const handleAddStudent = (student: Student) => {
-    setStudents([...students, student]);
-  };
+  useEffect(() => {
+    setFilteredStudents(allStudents);
+  }, [allStudents]);
 
-  const handleSearch = (keyword: string) => {
-    setStudents((prev) =>
-      prev.filter((s) => s.name.toLowerCase().includes(keyword.toLowerCase())),
-    );
+  const handleAddNew = () => {
+    // clear editing student so the form becomes "add" mode
+    dispatch(setEditingStudent(null));
   };
 
   return (
     <div className="flex gap-6 p-6">
       <div className="flex-1">
-        <Toolbar onSearch={handleSearch} />
-        <StudentList students={students} />
+        <Toolbar allStudents={allStudents} onSearch={setFilteredStudents} onAddNew={handleAddNew} />
+        <StudentList students={filteredStudents} />
       </div>
-      <StudentForm onSubmit={handleAddStudent} />
+      <StudentForm />
     </div>
   );
 };
